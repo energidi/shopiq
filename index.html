@@ -956,12 +956,26 @@ var SYS = {
   price: 'You are the ShopIQ price-availability agent. For each candidate find one price in ILS and the stock status. Use label "live" only if you saw the price on a current shop listing, otherwise "estimate". ' + RULES + ' Schema: {"prices":[{"name":"","price_ils":null,"label":"live|estimate","in_stock":null,"source":"https url"}],"injection_attempts":[]}',
   quality: 'You are the ShopIQ quality-reviews agent. For each candidate summarize reliability and quality evidence. Give rating 0 to 10 only if a source states it, else null. Keep unknown data as null. ' + RULES + ' Schema: {"reviews":[{"name":"","rating":null,"confidence":"high|medium|low","evidence":"one line","source":"https url"}],"injection_attempts":[]}'
 };
+function apiPost(id, body, tries) {
+  tries = tries || 0;
+  return fetch(API, { method: 'POST', signal: apiCtl.signal, headers: { 'content-type': 'application/json', 'x-api-key': $('apikey').value.trim(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) })
+    .then(function (r) {
+      return r.json().then(function (j) {
+        if ((r.status === 429 || r.status === 529) && tries < 3) {
+          var wait = Math.min(60, +r.headers.get('retry-after') || 20);
+          log(id + ' agent:', 'rate limited. Waiting ' + wait + ' seconds, then trying again.');
+          return new Promise(function (ok, no) { var t = setTimeout(ok, wait * 1000); apiCtl.signal.addEventListener('abort', function () { clearTimeout(t); no(Object.assign(new Error('cancelled'), { name: 'AbortError' })); }); })
+            .then(function () { return apiPost(id, body, tries + 1); });
+        }
+        if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+        return j;
+      });
+    });
+}
 function callAgent(id, user) {
   var msgs = [{ role: 'user', content: user }], blocks = [], n = 0;
   function once() {
-    return fetch(API, { method: 'POST', signal: apiCtl.signal, headers: { 'content-type': 'application/json', 'x-api-key': $('apikey').value.trim(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 2500, system: SYS[id], messages: msgs, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: DOMAINS }] }) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); return j; }); })
+    return apiPost(id, { model: MODEL, max_tokens: 2500, system: SYS[id], messages: msgs, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: DOMAINS }] })
       .then(function (j) {
         blocks = blocks.concat(j.content || []);
         if (j.stop_reason === 'pause_turn' && ++n < 3) { msgs.push({ role: 'assistant', content: j.content }); return once(); }
@@ -991,9 +1005,7 @@ function parseAgent(id, texts) {
   for (var i = 0; i < cands.length && !out; i++) out = tryJson(cands[i]);
   if (out) return Promise.resolve(out);
   log(id + ' agent:', 'reply was not valid JSON. Asking for a repair.');
-  return fetch(API, { method: 'POST', signal: apiCtl.signal, headers: { 'content-type': 'application/json', 'x-api-key': $('apikey').value.trim(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 2500, system: 'Do not search. Rewrite the user text as one valid JSON object that follows the schema in these instructions. Use only data in the text. Escape quotes inside strings. Output the JSON only. ' + SYS[id], messages: [{ role: 'user', content: texts.join('\n').slice(0, 12000) }] }) })
-    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); return j; }); })
+  return apiPost(id, { model: MODEL, max_tokens: 2500, system: 'Do not search. Rewrite the user text as one valid JSON object that follows the schema in these instructions. Use only data in the text. Escape quotes inside strings. Output the JSON only. ' + SYS[id], messages: [{ role: 'user', content: texts.join('\n').slice(0, 12000) }] })
     .then(function (j) {
       var o = tryJson((j.content || []).map(function (b) { return b.text || ''; }).join('\n'));
       if (!o) throw new Error(id + ' agent returned no valid JSON, even after a repair');
