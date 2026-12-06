@@ -978,15 +978,25 @@ function apiPost(id, body, tries) {
     });
 }
 function callAgent(id, user) {
-  var msgs = [{ role: 'user', content: user }], blocks = [], n = 0;
+  var msgs = [{ role: 'user', content: user }], blocks = [], n = 0, last = [];
+  var TOOLS = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: DOMAINS }];
+  function hasJson() { return blocks.some(function (b) { return b.type === 'text' && b.text && b.text.indexOf('{') > -1; }); }
   function once() {
-    return apiPost(id, { model: MODEL, max_tokens: 2500, system: SYS[id], messages: msgs, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4, allowed_domains: DOMAINS }] })
+    return apiPost(id, { model: MODEL, max_tokens: 4000, system: SYS[id], messages: msgs, tools: TOOLS })
       .then(function (j) {
-        blocks = blocks.concat(j.content || []);
+        last = j.content || []; blocks = blocks.concat(last);
         if (j.stop_reason === 'pause_turn' && ++n < 3) { msgs.push({ role: 'assistant', content: j.content }); return once(); }
       });
   }
-  return once().then(function () {
+  function finalize() {
+    if (hasJson()) return;
+    if (!last.length) throw new Error(id + ' agent returned an empty reply');
+    log(id + ' agent:', 'no answer yet. Asking for the JSON now.');
+    msgs.push({ role: 'assistant', content: last }, { role: 'user', content: 'Search is finished. Reply now with the JSON object only, using what you found. Use null for unknown values.' });
+    return apiPost(id, { model: MODEL, max_tokens: 4000, system: SYS[id], messages: msgs, tools: TOOLS, tool_choice: { type: 'none' } })
+      .then(function (j) { blocks = blocks.concat(j.content || []); });
+  }
+  return once().then(finalize).then(function () {
     blocks.forEach(function (b) {
       if (b.type === 'server_tool_use' && b.input && b.input.query) op(id, 'Searching: ' + b.input.query, null, 's');
       if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.slice(0, 3).forEach(function (x) {
@@ -1009,6 +1019,7 @@ function parseAgent(id, texts) {
   var cands = texts.filter(function (t) { return t.indexOf('{') > -1; }).reverse().concat([texts.join('\n')]), out = null;
   for (var i = 0; i < cands.length && !out; i++) out = tryJson(cands[i]);
   if (out) return Promise.resolve(out);
+  if (!texts.join('').trim()) return Promise.reject(new Error(id + ' agent returned no text. Try again in a minute.'));
   log(id + ' agent:', 'reply was not valid JSON. Asking for a repair.');
   return apiPost(id, { model: MODEL, max_tokens: 2500, system: 'Do not search. Rewrite the user text as one valid JSON object that follows the schema in these instructions. Use only data in the text. Escape quotes inside strings. Output the JSON only. ' + SYS[id], messages: [{ role: 'user', content: texts.join('\n').slice(0, 12000) }] })
     .then(function (j) {
