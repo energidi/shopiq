@@ -974,13 +974,31 @@ function callAgent(id, user) {
         SRC.forEach(function (s, i) { if (x.url && x.url.indexOf(s[0]) > -1) mark(id, i, 'r'); });
       });
     });
-    var txt = blocks.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
-    var a = txt.indexOf('{'), z = txt.lastIndexOf('}');
-    if (a < 0 || z < a) throw new Error(id + ' agent returned no JSON');
-    var out = JSON.parse(txt.slice(a, z + 1));
-    (out.injection_attempts || []).forEach(function (t) { log('injection-attempt:', String(t).slice(0, 120)); });
-    return out;
+    var texts = blocks.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; });
+    return parseAgent(id, texts).then(function (out) {
+      (out.injection_attempts || []).forEach(function (t) { log('injection-attempt:', String(t).slice(0, 120)); });
+      return out;
+    });
   });
+}
+function tryJson(t) {
+  var a = t.indexOf('{'), z = t.lastIndexOf('}');
+  if (a < 0 || z < a) return null;
+  try { return JSON.parse(t.slice(a, z + 1)); } catch (e) { return null; }
+}
+function parseAgent(id, texts) {
+  var cands = texts.filter(function (t) { return t.indexOf('{') > -1; }).reverse().concat([texts.join('\n')]), out = null;
+  for (var i = 0; i < cands.length && !out; i++) out = tryJson(cands[i]);
+  if (out) return Promise.resolve(out);
+  log(id + ' agent:', 'reply was not valid JSON. Asking for a repair.');
+  return fetch(API, { method: 'POST', signal: apiCtl.signal, headers: { 'content-type': 'application/json', 'x-api-key': $('apikey').value.trim(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: MODEL, max_tokens: 2500, system: 'Do not search. Rewrite the user text as one valid JSON object that follows the schema in these instructions. Use only data in the text. Escape quotes inside strings. Output the JSON only. ' + SYS[id], messages: [{ role: 'user', content: texts.join('\n').slice(0, 12000) }] }) })
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); return j; }); })
+    .then(function (j) {
+      var o = tryJson((j.content || []).map(function (b) { return b.text || ''; }).join('\n'));
+      if (!o) throw new Error(id + ' agent returned no valid JSON, even after a repair');
+      return o;
+    });
 }
 function key(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
 function mergeAll(R, P, Q) {
