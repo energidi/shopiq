@@ -14,6 +14,8 @@ const MAX_MISSION = 600;
 const ORIGINS = ['null', 'https://energidi.github.io', 'http://127.0.0.1:' + PORT, 'http://localhost:' + PORT];
 const fs = require('fs');
 const PAGE = path.join(__dirname, 'shopiq-selector.html');
+// Speed limits passed to the orchestrator. They override the slower suggested limits in the skills.
+const SPEED = 'Speed mode, finish in about one minute: tell every agent to make at most 2 web searches and at most 1 page read, and the research agent to return at most 3 candidates. Call price and review agents in parallel. Keep all text short.';
 let child = null;
 
 function send(res, code, obj, origin) {
@@ -62,7 +64,7 @@ const server = http.createServer((req, res) => {
     if (!mission || mission.length > MAX_MISSION) return send(res, 400, { error: 'Mission is empty or too long.' }, origin);
 
     // No shell. The mission is one argument.
-    const args = ['-p', '/shopiq-orchestrate ' + mission, '--output-format', 'stream-json', '--verbose', '--allowedTools', TOOLS.join(',')];
+    const args = ['-p', '/shopiq-orchestrate ' + mission + ' ' + SPEED, '--model', 'haiku', '--output-format', 'stream-json', '--verbose', '--allowedTools', TOOLS.join(',')];
     // The reply is a stream of JSON lines: {"p":"progress text"} ... then {"done":true,"text":"..."} or {"error":"..."}.
     res.writeHead(200, {
       'content-type': 'application/x-ndjson',
