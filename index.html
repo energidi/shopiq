@@ -80,6 +80,35 @@ input[type=range] { flex: 1; accent-color: var(--accent); height: 32px; }
 .res small { display: block; color: var(--mute); font-size: .76rem; }
 .res a { color: var(--accent2); word-break: break-all; }
 .bad { color: var(--hot); font-weight: 600; }
+.rhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.rtag { font-size: .78rem; color: var(--mute); }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 2px solid var(--line); font-size: .74rem; font-weight: 700; background: var(--panel); color: var(--ink); white-space: nowrap; }
+.pill.stt-complete { border-color: var(--good); color: var(--good); }
+.pill.stt-partial, .pill.lbl-estimate, .pill.conf-medium { border-color: var(--accent); color: var(--accent2); }
+.pill.stt-nothingqualifies, .pill.conf-low, .pill.conf-unknown { border-color: var(--hot); color: var(--hot); }
+.pill.lbl-live, .pill.conf-high { border-color: var(--good); color: var(--good); }
+.pill.lbl-synthetic { border-style: dashed; }
+.rcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 8px; }
+.rcard { position: relative; padding: 14px 14px 12px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); display: grid; gap: 8px; align-content: start; min-width: 0; }
+.rcard.best { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.rrank { position: absolute; top: -12px; left: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 800; font-size: .9rem; }
+.rcard h4 { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem; line-height: 1.3; color: var(--accent2); overflow-wrap: anywhere; }
+.rprice { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rbadges { display: flex; flex-wrap: wrap; gap: 6px; }
+.revid { margin: 0; font-size: .84rem; line-height: 1.45; color: var(--ink); }
+.rfoot { font-size: .74rem; color: var(--mute); }
+.rfoot a, .rmd a { color: var(--accent2); font-weight: 600; }
+.rnone { padding: 12px; border: 2px dashed var(--hot); border-radius: 10px; color: var(--ink); }
+.rset { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--panel); color: var(--ink); }
+.rset summary { cursor: pointer; font-weight: 600; font-size: .86rem; }
+.rset ul { margin: 8px 0 0; padding-left: 18px; font-size: .82rem; }
+.rmd { margin-top: 10px; font-size: .84rem; line-height: 1.5; }
+.rmd h5 { margin: 12px 0 4px; font-family: var(--font-display); font-size: .95rem; color: var(--accent2); }
+.rmd p { margin: 4px 0; }
+.rtw { overflow-x: auto; margin: 6px 0; }
+.rmd table { border-collapse: collapse; font-size: .78rem; min-width: 100%; }
+.rmd th, .rmd td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.rmd th { background: var(--panel2); }
 .gobar { margin-top: 18px; }
 .go { font: inherit; font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; width: 100%; height: 64px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); box-shadow: 0 5px 0 var(--accent2); transition: transform .1s, box-shadow .1s; }
 .go:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent2); }
@@ -507,6 +536,16 @@ input[type=range] { flex: 1; accent-color: var(--accent); height: 32px; }
   :root[data-skin="casino"] .table { border-radius: 24px; }
   :root[data-skin="standard"] .sources { grid-template-columns: 1fr 1fr 1fr; }
 }
+/* Results: handheld look uses the small pixel font and the green screen palette */
+:root[data-skin="console"] .rcard { background: #8bac0f; border: 3px solid #0f380f; border-radius: 0; }
+:root[data-skin="console"] .rcard.best { box-shadow: 4px 4px 0 #0f380f; }
+:root[data-skin="console"] .rcard h4 { font-size: .6rem; line-height: 1.7; color: #0f380f; }
+:root[data-skin="console"] .rprice { font-size: 1rem; color: #0f380f; }
+:root[data-skin="console"] .revid, :root[data-skin="console"] .rfoot, :root[data-skin="console"] .rtag, :root[data-skin="console"] .pill, :root[data-skin="console"] .rset, :root[data-skin="console"] .rmd, :root[data-skin="console"] .rnone { font-size: .5rem; line-height: 1.9; color: #0f380f; }
+:root[data-skin="console"] .pill { background: #9bbc0f; border: 2px solid #0f380f; border-radius: 0; color: #0f380f; }
+:root[data-skin="console"] .rrank { border-radius: 0; background: #0f380f; color: #9bbc0f; }
+:root[data-skin="console"] .rset { background: #8bac0f; border: 3px solid #0f380f; border-radius: 0; }
+:root[data-skin="console"] .rcards { grid-template-columns: 1fr; }
 </style>
 </head>
 <body>
@@ -852,7 +891,7 @@ function finish(skipped) {
   ['st-merge', 'st-unk', 'st-cap', 'st-rank'].forEach(function (x) { st(x, true); });
   orch('Preview finished', false); phase(K().done); toast('Preview complete'); if (skin === 'jungle') pulse('toucan', 'hop', 900);
   var f = $('final'); f.hidden = false;
-  f.innerHTML = '<b>This was a preview' + (skipped ? ' (skipped)' : '') + '.</b> No laptops were searched, and the ' + K().units + ' that moved were blank. A real run ends with a ranked list showing price, label, confidence and sources, or with "no recommendation" and the reason. The list below is synthetic sample data. Use CLI or API key mode for a real run.' + resultsHtml(mockResults(), 'synthetic');
+  f.innerHTML = '<b>This was a preview' + (skipped ? ' (skipped)' : '') + '.</b> Nothing was searched. The cards below are synthetic samples that show the layout of a real result. Use CLI or API key mode for a real run.' + resultsHtml(mockResults(), 'synthetic');
 }
 function play() {
   if (running) return;
@@ -909,31 +948,70 @@ function mockResults() {
 }
 function today() { return new Date().toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric' }); }
 function safeUrl(u) { return /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : ''; }
+function badge(t, cls) { return '<span class="pill ' + (cls || '') + '">' + esc(t) + '</span>'; }
 function resultsHtml(r, tag) {
-  var h = '<ol class="res">';
-  if (!r.list.length) h += '<li class="bad">No recommendation. No laptop fits the budget with a known price.</li>';
-  r.list.forEach(function (c) {
-    h += '<li><b>' + esc(c.name) + '</b> - ₪' + fmt(c.price) + ' <em>(' + esc(c.label) + ', ' + esc(c.time) + ')</em>, confidence ' + esc(c.confidence) +
-      '<small>' + esc(c.evidence) + (safeUrl(c.source) ? ' <a href="' + safeUrl(c.source) + '" target="_blank" rel="noopener noreferrer">' + esc(c.source) + '</a>' : '') + '</small></li>';
-  });
-  h += '</ol>';
-  if (r.rejected && r.rejected.length) h += '<p class="hint">Set aside: ' + r.rejected.map(function (x) { return esc(x); }).join('; ') + '</p>';
+  var h = '<div class="rhead">' + badge('Status: ' + r.status, 'stt-' + String(r.status).replace(/[^a-z]/g, '')) + (tag ? '<span class="rtag">Data: ' + esc(tag) + '</span>' : '') + '<span class="rtag">Nothing was bought</span></div>';
+  if (!r.list.length) h += '<div class="rnone"><b>No recommendation.</b> No laptop fits the budget with a known price.</div>';
+  else h += '<div class="rcards">' + r.list.map(function (c, i) {
+    var u = safeUrl(c.source);
+    return '<article class="rcard' + (i === 0 ? ' best' : '') + '"><div class="rrank">' + (i + 1) + '</div><h4>' + esc(c.name) + '</h4>' +
+      '<div class="rprice">₪' + fmt(c.price) + '</div>' +
+      '<div class="rbadges">' + badge(c.label, 'lbl-' + String(c.label).replace(/[^a-z]/g, '')) + badge('confidence ' + c.confidence, 'conf-' + String(c.confidence).replace(/[^a-z]/g, '')) + '</div>' +
+      '<p class="revid">' + esc(c.evidence) + '</p>' +
+      '<div class="rfoot">checked ' + esc(c.time) + (u ? ' · <a href="' + u + '" target="_blank" rel="noopener noreferrer">source</a>' : '') + '</div></article>';
+  }).join('') + '</div>';
+  if (r.rejected && r.rejected.length) h += '<details class="rset"><summary>Set aside (' + r.rejected.length + ')</summary><ul>' + r.rejected.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
   if (r.notes && r.notes.length) h += '<p class="hint">' + r.notes.map(esc).join(' ') + '</p>';
-  return '<p><b>Status: ' + esc(r.status) + '.</b>' + (tag ? ' Data: ' + esc(tag) + '.' : '') + ' Nothing was bought.</p>' + h;
+  return h;
+}
+function mdLite(t) {
+  var inl = function (x) { return esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'); };
+  var out = '', rows = [], list = false;
+  function flush() { if (rows.length) { out += '<div class="rtw"><table>' + rows.map(function (r, i) { return '<tr>' + r.map(function (c) { return (i === 0 ? '<th>' : '<td>') + inl(c) + (i === 0 ? '</th>' : '</td>'); }).join('') + '</tr>'; }).join('') + '</table></div>'; rows = []; } if (list) { out += '</ul>'; list = false; } }
+  String(t).split('\n').forEach(function (l) {
+    if (/^\s*\|/.test(l)) { if (/^[\s|:-]+$/.test(l)) return; rows.push(l.trim().replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); })); return; }
+    flush();
+    var m = /^(#{1,4})\s+(.*)/.exec(l);
+    if (m) out += '<h5>' + inl(m[2]) + '</h5>';
+    else if (/^\s*[-*]\s+/.test(l)) { if (!list) { out += '<ul>'; list = true; } out += '<li>' + inl(l.replace(/^\s*[-*]\s+/, '')) + '</li>'; }
+    else if (l.trim()) out += '<p>' + inl(l) + '</p>';
+  });
+  flush();
+  return out;
+}
+function cliResult(text) {
+  var m = String(text).match(/```json\s*([\s\S]*?)```/g), obj = null;
+  if (m) { try { obj = JSON.parse(m[m.length - 1].replace(/```json\s*|```/g, '')); } catch (e) { obj = null; } }
+  var report = String(text).replace(/```json[\s\S]*?```/g, '').trim(), h = '';
+  if (obj && Array.isArray(obj.ranked)) {
+    h = resultsHtml({ status: obj.status || 'complete', list: obj.ranked.filter(function (c) { return typeof c.price_ils === 'number'; }).map(function (c) {
+      return { name: c.name, price: c.price_ils, label: c.label || 'estimate', confidence: c.confidence || 'unknown', evidence: c.evidence || '', source: c.source || '', time: today() };
+    }), rejected: (obj.rejected || []).map(function (x) { return typeof x === 'string' ? x : (x.name || '') + (x.reason ? ': ' + x.reason : ''); }), notes: [] }, 'Claude Code with web search, Israeli shops only');
+  } else h = '<div class="rhead">' + badge('Claude Code report', '') + '<span class="rtag">Nothing was bought</span></div>';
+  return h + '<details class="rset"' + (obj ? '' : ' open') + '><summary>Full report from Claude Code</summary><div class="rmd">' + mdLite(report) + '</div></details>';
 }
 var BRIDGE = location.origin === 'http://127.0.0.1:8787' ? '' : 'http://127.0.0.1:8787';
 function ping() {
   var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 4000);
   return fetch(BRIDGE + '/ping', { signal: c.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw new TypeError('helper refused'); }, function (e) { clearTimeout(t); throw new TypeError('helper not reachable'); });
 }
-var cliT = null;
+var cliT = null, srcRR = 0, AGENTID = { 'product-research': 'research', 'price-availability': 'price', 'quality-reviews': 'quality' };
 function readStream(r) {
   var rd = r.body.getReader(), dec = new TextDecoder(), buf = '', last = { error: 'The helper stopped without an answer.' }, t0 = Date.now();
   clearInterval(cliT);
   cliT = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); phase('Running in Claude Code. ' + Math.floor(s / 60) + 'm ' + (s % 60) + 's so far. Progress is in the log.'); }, 1000);
   function line(l) {
     var m; try { m = JSON.parse(l); } catch (e) { return; }
-    if (m.p) { log('Claude Code:', m.p); $('orchT').textContent = m.p; }
+    var id = AGENTID[m.agent];
+    if (m.agentDone) { if (AGENTID[m.agentDone]) lane(AGENTID[m.agentDone], 'done'); }
+    else if (m.p && m.tool === 'Agent' && id) { lane(id, 'on'); log('Claude Code:', m.p); $('orchT').textContent = m.p; }
+    else if (m.p && id && (m.tool === 'WebSearch' || m.tool === 'WebFetch')) {
+      var si = -1; SRC.forEach(function (s, i) { if (m.url && m.url.indexOf(s[0]) > -1) si = i; });
+      if (si < 0) si = srcRR++ % SRC.length;
+      op(id, m.tool === 'WebSearch' ? 'Searching: ' + m.q : 'Reading ' + m.url.slice(0, 80), si, m.tool === 'WebSearch' ? 's' : 'r');
+      $('orchT').textContent = m.p;
+    }
+    else if (m.p) { log('Claude Code:', m.p); $('orchT').textContent = m.p; }
     else last = m;
   }
   function pump() {
@@ -954,7 +1032,7 @@ function runCli() {
   try { $('table').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' }); } catch (e) {}
   for (var i = 0; i < 5; i++) $('gt-' + i).classList.add('on');
   orch('Starting Claude Code through the local helper', true); phase('Running in Claude Code. This takes a minute or more.');
-  ['research', 'price', 'quality'].forEach(function (id) { lane(id, 'on'); });
+  lane('research', 'on');
   log('Page:', 'Checking the local helper...');
   ping().then(function () { log('Page:', 'Helper found. Claude Code is running the three agents.'); return fetch(BRIDGE + '/run', { method: 'POST', signal: apiCtl.signal, headers: { 'content-type': 'application/json', 'x-shopiq': '1' }, body: JSON.stringify({ mission: mission() }) }); })
     .then(function (r) {
@@ -967,7 +1045,7 @@ function runCli() {
       DL.forEach(function (d) { lane(d[0], 'done'); });
       ['st-merge', 'st-unk', 'st-cap', 'st-rank'].forEach(function (x) { st(x, true); });
       orch('Claude Code finished', false); phase('Live run finished.');
-      var f = $('final'); f.hidden = false; f.innerHTML = '<b>CLI result from Claude Code.</b> Nothing was bought.<pre style="white-space:pre-wrap;margin:8px 0 0;font-family:var(--font-body)">' + esc(j.text) + '</pre>';
+      var f = $('final'); f.hidden = false; f.innerHTML = cliResult(j.text);
       apiEnd();
     })
     .catch(function (e) {
@@ -1003,7 +1081,7 @@ function apiPost(id, body, tries) {
 }
 function callAgent(id, user) {
   var msgs = [{ role: 'user', content: user }], blocks = [], n = 0, last = [];
-  var TOOLS = [{ type: 'web_search_20250305', name: 'web_search', max_uses: { research: 3, price: 3, quality: 2 }[id], allowed_domains: DOMAINS }];
+  var TOOLS = [{ type: 'web_search_20250305', name: 'web_search', max_uses: { research: 2, price: 2, quality: 1 }[id], allowed_domains: DOMAINS }];
   function hasJson() { return blocks.some(function (b) { return b.type === 'text' && b.text && b.text.indexOf('{') > -1; }); }
   function once() {
     return apiPost(id, { model: MODEL, max_tokens: 4000, system: SYS[id], messages: msgs, tools: TOOLS })
@@ -1021,10 +1099,11 @@ function callAgent(id, user) {
       .then(function (j) { blocks = blocks.concat(j.content || []); });
   }
   return once().then(finalize).then(function () {
+    var k = 0;
     blocks.forEach(function (b) {
-      if (b.type === 'server_tool_use' && b.input && b.input.query) op(id, 'Searching: ' + b.input.query, null, 's');
+      if (b.type === 'server_tool_use' && b.input && b.input.query) setTimeout(function () { op(id, 'Searching: ' + b.input.query, srcRR++ % SRC.length, 's'); }, 450 * k++);
       if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.slice(0, 3).forEach(function (x) {
-        SRC.forEach(function (s, i) { if (x.url && x.url.indexOf(s[0]) > -1) mark(id, i, 'r'); });
+        SRC.forEach(function (s, i) { if (x.url && x.url.indexOf(s[0]) > -1) setTimeout(function () { mark(id, i, 'r'); }, 450 * k++); });
       });
     });
     var texts = blocks.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; });

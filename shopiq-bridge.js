@@ -15,7 +15,7 @@ const ORIGINS = ['null', 'https://energidi.github.io', 'http://127.0.0.1:' + POR
 const fs = require('fs');
 const PAGE = path.join(__dirname, 'shopiq-selector.html');
 // Speed limits passed to the orchestrator. They override the slower suggested limits in the skills.
-const SPEED = 'Speed mode, finish in about one minute: tell every agent to make at most 2 web searches and at most 1 page read, and the research agent to return at most 3 candidates. Call price and review agents in parallel. Keep all text short.';
+const SPEED = 'Speed mode, finish in about one minute: tell every agent to make at most 2 web searches and at most 1 page read, and the research agent to return at most 3 candidates. Call price and review agents in parallel. Keep all text short. After the report, end with ONE fenced json block and nothing after it: {"status":"complete|partial|nothing-qualifies","ranked":[{"name":"","price_ils":0,"label":"live|estimate","confidence":"high|medium|low","evidence":"one short line","source":"https url"}],"rejected":["name: reason"]}';
 let child = null;
 
 function send(res, code, obj, origin) {
@@ -75,6 +75,7 @@ const server = http.createServer((req, res) => {
     });
     const put = (o) => { if (!res.writableEnded) res.write(JSON.stringify(o) + '\n'); };
     let buf = '', err = '', finalText = null;
+    const agentById = {};
     const short = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 140);
     function onLine(line) {
       let ev; try { ev = JSON.parse(line); } catch (e) { return; }
@@ -83,9 +84,13 @@ const server = http.createServer((req, res) => {
           const who = ev.parent_tool_use_id ? 'subagent' : 'orchestrator';
           if (c.type === 'tool_use') {
             const i = c.input || {};
-            put({ p: who + ' uses ' + c.name + ': ' + short(i.query || i.url || i.description || i.subagent_type || i.file_path || ''), tool: c.name, agent: i.subagent_type || '' });
+            if (c.name === 'Agent' && c.id) agentById[c.id] = i.subagent_type || '';
+            const ag = ev.parent_tool_use_id ? (agentById[ev.parent_tool_use_id] || '') : (i.subagent_type || '');
+            put({ p: who + ' uses ' + c.name + ': ' + short(i.query || i.url || i.description || i.subagent_type || i.file_path || ''), tool: c.name, agent: ag, q: short(i.query || ''), url: String(i.url || '').slice(0, 300) });
           } else if (c.type === 'text' && c.text && c.text.trim()) put({ p: who + ': ' + short(c.text) });
         });
+      } else if (ev.type === 'user' && !ev.parent_tool_use_id && ev.message && Array.isArray(ev.message.content)) {
+        ev.message.content.forEach((c) => { if (c.type === 'tool_result' && agentById[c.tool_use_id]) put({ agentDone: agentById[c.tool_use_id] }); });
       } else if (ev.type === 'result') finalText = ev.result || '';
     }
     child = spawn('claude', args, { cwd: CWD, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
