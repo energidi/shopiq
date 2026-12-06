@@ -926,6 +926,26 @@ function ping() {
   var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 4000);
   return fetch(BRIDGE + '/ping', { signal: c.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw new TypeError('helper refused'); }, function (e) { clearTimeout(t); throw new TypeError('helper not reachable'); });
 }
+var cliT = null;
+function readStream(r) {
+  var rd = r.body.getReader(), dec = new TextDecoder(), buf = '', last = { error: 'The helper stopped without an answer.' }, t0 = Date.now();
+  clearInterval(cliT);
+  cliT = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); phase('Running in Claude Code. ' + Math.floor(s / 60) + 'm ' + (s % 60) + 's so far. Progress is in the log.'); }, 1000);
+  function line(l) {
+    var m; try { m = JSON.parse(l); } catch (e) { return; }
+    if (m.p) { log('Claude Code:', m.p); $('orchT').textContent = m.p; }
+    else last = m;
+  }
+  function pump() {
+    return rd.read().then(function (x) {
+      if (x.done) { if (buf.trim()) line(buf); return last; }
+      buf += dec.decode(x.value, { stream: true }); var i;
+      while ((i = buf.indexOf('\n')) >= 0) { line(buf.slice(0, i)); buf = buf.slice(i + 1); }
+      return pump();
+    });
+  }
+  return pump();
+}
 function runCli() {
   running = true; clearAll(); buildTable(); gatesHtml(); $('log').innerHTML = ''; $('final').hidden = true;
   ['st-merge', 'st-unk', 'st-cap', 'st-rank'].forEach(function (x) { st(x, false); });
@@ -937,8 +957,12 @@ function runCli() {
   ['research', 'price', 'quality'].forEach(function (id) { lane(id, 'on'); });
   log('Page:', 'Checking the local helper...');
   ping().then(function () { log('Page:', 'Helper found. Claude Code is running the three agents.'); return fetch(BRIDGE + '/run', { method: 'POST', signal: apiCtl.signal, headers: { 'content-type': 'application/json', 'x-shopiq': '1' }, body: JSON.stringify({ mission: mission() }) }); })
-    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); })
+    .then(function (r) {
+      if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || 'HTTP ' + r.status); });
+      return readStream(r);
+    })
     .then(function (j) {
+      if (j.error) throw new Error(j.error);
       if (j.cancelled) throw Object.assign(new Error('cancelled'), { name: 'AbortError' });
       DL.forEach(function (d) { lane(d[0], 'done'); });
       ['st-merge', 'st-unk', 'st-cap', 'st-rank'].forEach(function (x) { st(x, true); });
@@ -1076,7 +1100,7 @@ function runApi() {
       phase(e.name === 'AbortError' ? 'Run cancelled.' : 'Run failed: ' + e.message); orch('Stopped', false); apiEnd();
     });
 }
-function apiEnd() { running = false; apiCtl = null; $('go').disabled = false; $('go').textContent = goLabel(); $('skip').disabled = true; $('skip').textContent = 'Skip preview'; DL.forEach(function (d) { clearInterval(reelT[d[0]]); }); }
+function apiEnd() { clearInterval(cliT); running = false; apiCtl = null; $('go').disabled = false; $('go').textContent = goLabel(); $('skip').disabled = true; $('skip').textContent = 'Skip preview'; DL.forEach(function (d) { clearInterval(reelT[d[0]]); }); }
 $('go').addEventListener('click', function () { if (S.mode === 'CLI') runCli(); else if (S.mode === 'API key') runApi(); else play(); });
 $('skip').addEventListener('click', function () { if (apiCtl) { if (S.mode === 'CLI') fetch(BRIDGE + '/cancel', { method: 'POST', headers: { 'x-shopiq': '1' } }).catch(function () {}); apiCtl.abort(); return; } if (!running) return; clearAll(); document.querySelectorAll('.pcard').forEach(function (c) { c.remove(); }); finish(true); });
 $('budget').addEventListener('input', render);

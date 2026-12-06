@@ -62,20 +62,44 @@ const server = http.createServer((req, res) => {
     if (!mission || mission.length > MAX_MISSION) return send(res, 400, { error: 'Mission is empty or too long.' }, origin);
 
     // No shell. The mission is one argument.
-    const args = ['-p', '/shopiq-orchestrate ' + mission, '--allowedTools', TOOLS.join(',')];
-    let out = '', err = '';
+    const args = ['-p', '/shopiq-orchestrate ' + mission, '--output-format', 'stream-json', '--verbose', '--allowedTools', TOOLS.join(',')];
+    // The reply is a stream of JSON lines: {"p":"progress text"} ... then {"done":true,"text":"..."} or {"error":"..."}.
+    res.writeHead(200, {
+      'content-type': 'application/x-ndjson',
+      'cache-control': 'no-cache',
+      'access-control-allow-origin': origin,
+      'access-control-allow-private-network': 'true',
+      'vary': 'Origin'
+    });
+    const put = (o) => { if (!res.writableEnded) res.write(JSON.stringify(o) + '\n'); };
+    let buf = '', err = '', finalText = null;
+    const short = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+    function onLine(line) {
+      let ev; try { ev = JSON.parse(line); } catch (e) { return; }
+      if (ev.type === 'assistant' && ev.message && Array.isArray(ev.message.content)) {
+        ev.message.content.forEach((c) => {
+          const who = ev.parent_tool_use_id ? 'subagent' : 'orchestrator';
+          if (c.type === 'tool_use') {
+            const i = c.input || {};
+            put({ p: who + ' uses ' + c.name + ': ' + short(i.query || i.url || i.description || i.subagent_type || i.file_path || ''), tool: c.name, agent: i.subagent_type || '' });
+          } else if (c.type === 'text' && c.text && c.text.trim()) put({ p: who + ': ' + short(c.text) });
+        });
+      } else if (ev.type === 'result') finalText = ev.result || '';
+    }
     child = spawn('claude', args, { cwd: CWD, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    child.stdout.on('data', (d) => { out += d; });
+    child.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { onLine(buf.slice(0, i)); buf = buf.slice(i + 1); } });
     child.stderr.on('data', (d) => { err += d; });
-    child.on('error', (e) => { child = null; send(res, 500, { error: 'Cannot start claude: ' + e.message }, origin); });
+    child.on('error', (e) => { child = null; put({ error: 'Cannot start claude: ' + e.message }); res.end(); });
     child.on('close', (code, sig) => {
       child = null;
+      if (buf.trim()) onLine(buf);
       if (res.writableEnded) return;
-      if (sig) return send(res, 200, { cancelled: true }, origin);
-      if (code !== 0) return send(res, 500, { error: 'claude exited with code ' + code + '. ' + err.slice(0, 500) }, origin);
-      send(res, 200, { text: out }, origin);
+      if (sig) put({ cancelled: true });
+      else if (code !== 0 && finalText === null) put({ error: 'claude exited with code ' + code + '. ' + err.slice(0, 500) });
+      else put({ done: true, text: finalText || '' });
+      res.end();
     });
-    res.on('close', () => { if (child && !res.writableEnded) child.kill(); });
+    res.on('close', () => { if (child) child.kill(); });
   });
 });
 
