@@ -11,7 +11,9 @@ const CWD = __dirname;
 const TOOLS = ['Agent', 'WebSearch', 'WebFetch', 'Read'];
 const MAX_MISSION = 600;
 // Page origins allowed to call this helper: a page opened from disk, and the live page.
-const ORIGINS = ['null', 'https://energidi.github.io'];
+const ORIGINS = ['null', 'https://energidi.github.io', 'http://127.0.0.1:' + PORT, 'http://localhost:' + PORT];
+const fs = require('fs');
+const PAGE = path.join(__dirname, 'shopiq-selector.html');
 let child = null;
 
 function send(res, code, obj, origin) {
@@ -28,6 +30,19 @@ function send(res, code, obj, origin) {
 
 const server = http.createServer((req, res) => {
   const origin = req.headers.origin;
+  // Serve the page from this helper: open http://127.0.0.1:8787/ . Same origin, no browser permission needed.
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
+    fs.readFile(PAGE, (e, buf) => {
+      if (e) { res.writeHead(404); return res.end('shopiq-selector.html not found next to shopiq-bridge.js'); }
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(buf);
+    });
+    return;
+  }
+  if (req.method === 'GET' && req.url === '/ping') {
+    if (origin && ORIGINS.indexOf(origin) < 0) return send(res, 403, { error: 'Origin not allowed.' }, 'null');
+    return send(res, 200, { ok: true }, origin);
+  }
   if (ORIGINS.indexOf(origin) < 0) return send(res, 403, { error: 'Origin not allowed.' }, 'null');
   if (req.method === 'OPTIONS') return send(res, 204, {}, origin);
   if (req.method !== 'POST' || !req.headers['x-shopiq']) return send(res, 400, { error: 'Bad request.' }, origin);
@@ -67,5 +82,6 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   console.log('ShopIQ bridge ready on http://127.0.0.1:' + PORT);
   console.log('Working folder: ' + path.resolve(CWD));
+  console.log('Open this address in your browser for CLI mode: http://127.0.0.1:' + PORT + '/');
   console.log('Press Ctrl+C to stop.');
 });

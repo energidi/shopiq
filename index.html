@@ -893,7 +893,7 @@ function play() {
 var MODEL = 'claude-haiku-5-5', API = 'https://api.anthropic.com/v1/messages', apiCtl = null;
 var MODE_HINT = { 'Mock data': 'Animation plus synthetic sample results. Nothing is searched.', 'CLI': 'Runs Claude Code on this PC through the local helper (shopiq-bridge.js).', 'API key': 'Runs the three agents live from this page, with web search.' };
 var MODE_NOTE = { 'Mock data': 'Preview only. This screen shows how the agents work, in about 21 seconds, and finds no real laptops. The results are synthetic samples. For a real search, use CLI or API key mode.',
-  'CLI': 'CLI mode. Start the helper first: open a terminal in the Lesson 8 folder and run node shopiq-bridge.js. Then press Find me. Claude Code runs the three agents and the page shows its answer.',
+  'CLI': 'CLI mode. 1. Run node shopiq-bridge.js in the Lesson 8 folder. 2. Open http://127.0.0.1:8787/ in your browser (this page, served by the helper). 3. Press Find me. Claude Code runs the three agents and the page shows its answer.',
   'API key': 'API key mode. This page sends your mission to the Anthropic API from your browser and uses web search on approved shops. The key stays in this tab and is never saved. Run this file only from your own disk. Never publish it with a key.' };
 function goLabel() { return 'Find me'; }
 function applyMode() {
@@ -921,7 +921,11 @@ function resultsHtml(r, tag) {
   if (r.notes && r.notes.length) h += '<p class="hint">' + r.notes.map(esc).join(' ') + '</p>';
   return '<p><b>Status: ' + esc(r.status) + '.</b>' + (tag ? ' Data: ' + esc(tag) + '.' : '') + ' Nothing was bought.</p>' + h;
 }
-var BRIDGE = 'http://127.0.0.1:8787';
+var BRIDGE = location.origin === 'http://127.0.0.1:8787' ? '' : 'http://127.0.0.1:8787';
+function ping() {
+  var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 4000);
+  return fetch(BRIDGE + '/ping', { signal: c.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw new TypeError('helper refused'); }, function (e) { clearTimeout(t); throw new TypeError('helper not reachable'); });
+}
 function runCli() {
   running = true; clearAll(); buildTable(); gatesHtml(); $('log').innerHTML = ''; $('final').hidden = true;
   ['st-merge', 'st-unk', 'st-cap', 'st-rank'].forEach(function (x) { st(x, false); });
@@ -931,7 +935,8 @@ function runCli() {
   for (var i = 0; i < 5; i++) $('gt-' + i).classList.add('on');
   orch('Starting Claude Code through the local helper', true); phase('Running in Claude Code. This takes a minute or more.');
   ['research', 'price', 'quality'].forEach(function (id) { lane(id, 'on'); });
-  fetch(BRIDGE + '/run', { method: 'POST', signal: apiCtl.signal, headers: { 'content-type': 'application/json', 'x-shopiq': '1' }, body: JSON.stringify({ mission: mission() }) })
+  log('Page:', 'Checking the local helper...');
+  ping().then(function () { log('Page:', 'Helper found. Claude Code is running the three agents.'); return fetch(BRIDGE + '/run', { method: 'POST', signal: apiCtl.signal, headers: { 'content-type': 'application/json', 'x-shopiq': '1' }, body: JSON.stringify({ mission: mission() }) }); })
     .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); })
     .then(function (j) {
       if (j.cancelled) throw Object.assign(new Error('cancelled'), { name: 'AbortError' });
@@ -944,8 +949,8 @@ function runCli() {
     .catch(function (e) {
       DL.forEach(function (d) { lane(d[0], null); });
       var down = e.name === 'TypeError', f = $('final'); f.hidden = false;
-      f.innerHTML = '<p class="bad">' + (e.name === 'AbortError' ? 'Run cancelled.' : down ? 'The local helper is not running.' : 'Run failed: ' + esc(e.message)) + '</p>' +
-        (down ? '<p class="hint">Open a terminal in the Lesson 8 folder and run: <b>node shopiq-bridge.js</b>. Then press Find me again. Or paste this into Claude Code yourself:</p><div class="cmd"><b>/shopiq-orchestrate</b> ' + esc(mission()) + '</div>' : '');
+      f.innerHTML = '<p class="bad">' + (e.name === 'AbortError' ? 'Run cancelled.' : down ? 'The page cannot reach the local helper.' : 'Run failed: ' + esc(e.message)) + '</p>' +
+        (down ? '<p class="hint">1. Open a terminal in the Lesson 8 folder and run <b>node shopiq-bridge.js</b>.<br>2. In your browser, open <b>http://127.0.0.1:8787/</b> (not this page).<br>3. Pick CLI and press Find me.<br>Or paste this into Claude Code yourself:</p><div class="cmd"><b>/shopiq-orchestrate</b> ' + esc(mission()) + '</div>' : '');
       phase(e.name === 'AbortError' ? 'Run cancelled.' : 'Run failed.'); orch('Stopped', false); apiEnd();
     });
 }
