@@ -1412,7 +1412,7 @@ buildTable(); reset(); applySkin(saved);
     table('apSnaps', [['Snapshot', function (s) { return s.created || s.name; }], ['Reason', function (s) { return s.reason; }], ['Files', function (s) { return (s.files || []).length; }],
       ['', function (s) { return el('button', { type: 'button', cls: 'btn', text: 'Restore', on: { click: function (e) { e.stopPropagation(); restore(s.name); } } }); }]], data.snapshots);
     table('apActions', [['Time', function (a) { return a.ts; }], ['Action', function (a) { return a.action; }], ['Result', function (a) { return a.result; }], ['From', function (a) { return a.origin; }], ['Detail', function (a) { return JSON.stringify(a.detail); }]], data.actions);
-    ['apArm', 'apKill', 'apReset'].forEach(function (id) { if (!LOCAL) $(id).disabled = true; });
+    ['apKill', 'apReset'].forEach(function (id) { if (!LOCAL) $(id).disabled = true; });
   }
 
   // Drawer: trace of one run, or the drill-down chain of one event.
@@ -1483,7 +1483,7 @@ buildTable(); reset(); applySkin(saved);
       o.model ? el('small', { text: 'In a real run the model judges this step. Mock: code stands in, $0.' }) : null]);
     $('apSteps').appendChild(li); li.scrollIntoView({ block: 'nearest' });
   }
-  function setBusy(b) { $('apArm').disabled = b || !LOCAL; $('apCancel').disabled = !b; $('apMode').disabled = b; $('apNight').disabled = b; $('apCount').disabled = b; }
+  function setBusy(b) { $('apArm').disabled = b; $('apCancel').disabled = !b; $('apMode').disabled = b; $('apNight').disabled = b; $('apCount').disabled = b; }
   $('apMode').addEventListener('change', function () { $('apNight').disabled = $('apMode').value === 'real'; });
 
   $('apArm').addEventListener('click', function () {
@@ -1520,7 +1520,33 @@ buildTable(); reset(); applySkin(saved);
     setTimeout(function () { if (a.real) startReal(); else startMock(a.night); }, REDUCED_AP ? 0 : 700);
   }
 
+  // Plays the steps one by one, so they read like a live run. The queue fills from the helper stream or the recording.
+  function playSteps(queue, recorded) {
+    (function play() {
+      if (!playing) return;
+      var o = queue.shift();
+      if (!o) { setTimeout(play, 120); return; }
+      if (o.error) { addStep({ step: 'error', text: o.error }); return done(); }
+      if (o.step === 'expected') { $('apExpected').textContent = o.detail.expected || o.text; return setTimeout(play, 200); }
+      if (o.done) {
+        var s = o.summary;
+        addStep({ step: 'done', text: 'Night ' + s.night + ': ' + s.events_in + ' in, ' + s.duplicates + ' duplicates, ' + s.quarantined + ' quarantined, ' + s.proposed + ' proposed, ' + s.escalated + ' escalated. Stop: ' + s.stopped_reason + '. Cost $0. ' + (recorded ? 'Recorded Mock.' : 'Trace in Mock runs.') });
+        return done();
+      }
+      addStep(o); setTimeout(play, REDUCED_AP ? 0 : 450);
+    })();
+  }
+
   function startMock(night) {
+    if (!LOCAL) {
+      return fetch('autopilot-demo.json', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('The recording autopilot-demo.json is missing on this site.');
+        return r.json();
+      }).then(function (rec) {
+        addStep({ step: 'recording', text: 'Recording of the real Mock from ' + rec.recorded + ' (code ' + rec.code_version + '). Test nights only; your real runs are on the local page.' });
+        playSteps((rec.nights[night] || []).slice(), true);
+      }).catch(function (e) { addStep({ step: 'error', text: e.message }); done(); });
+    }
     api('/autopilot/mock', { method: 'POST', body: { night: night } }).then(function (r) {
       if (!r.ok) return r.json().then(function (d) { throw new Error(d.error); });
       var reader = r.body.getReader(), dec = new TextDecoder(), buf = '', queue = [];
@@ -1532,20 +1558,7 @@ buildTable(); reset(); applySkin(saved);
           return pump();
         });
       }
-      // Play the steps one by one, so they read like a live run.
-      (function play() {
-        if (!playing) return;
-        var o = queue.shift();
-        if (!o) { setTimeout(play, 120); return; }
-        if (o.error) { addStep({ step: 'error', text: o.error }); return done(); }
-        if (o.step === 'expected') { $('apExpected').textContent = o.detail.expected || o.text; return setTimeout(play, 200); }
-        if (o.done) {
-          var s = o.summary;
-          addStep({ step: 'done', text: 'Night ' + s.night + ': ' + s.events_in + ' in, ' + s.duplicates + ' duplicates, ' + s.quarantined + ' quarantined, ' + s.proposed + ' proposed, ' + s.escalated + ' escalated. Stop: ' + s.stopped_reason + '. Cost $0. Trace in Mock runs.' });
-          return done();
-        }
-        addStep(o); setTimeout(play, REDUCED_AP ? 0 : 450);
-      })();
+      playSteps(queue, false);
       return pump();
     }).catch(function (e) { addStep({ step: 'error', text: e.message }); done(); });
   }
@@ -1587,7 +1600,13 @@ buildTable(); reset(); applySkin(saved);
   $('apCount').addEventListener('input', function () { if (!armed && !playing) $('apClock').textContent = $('apCount').value; });
   resetBomb();
   // Changes work only on the page the helper serves. Elsewhere the buttons stay off from the start.
-  if (!LOCAL) ['apArm', 'apKill', 'apReset'].forEach(function (id) { $(id).disabled = true; });
+  if (!LOCAL) {
+    ['apKill', 'apReset'].forEach(function (id) { $(id).disabled = true; });
+    // Live site: Mock plays the recording (autopilot-demo.json). A real run needs the local helper.
+    $('apMode').querySelector('option[value="real"]').disabled = true;
+    $('apMode').querySelector('option[value="mock"]').textContent = 'Mock (recording, $0)';
+    $('apExpected').textContent = 'Live site: Arm plays a recording of the real Mock on test nights 1 to 5, for $0. For a live Mock with your own data, run node shopiq-bridge.js and open http://127.0.0.1:8787/.';
+  }
   var start = location.hash === '#autopilot' ? 'autopilot' : (function () { try { return localStorage.getItem('shopiq-tab'); } catch (e) { return null; } })();
   if (start === 'autopilot') show('autopilot');
 })();
