@@ -1576,6 +1576,8 @@ buildTable(); reset(); applySkin(saved);
   $('apRefresh').addEventListener('click', function () { load(true); });
   $('apCount').addEventListener('input', function () { if (!armed && !playing) $('apClock').textContent = $('apCount').value; });
   resetBomb();
+  // Changes work only on the page the helper serves. Elsewhere the buttons stay off from the start.
+  if (!LOCAL) ['apArm', 'apKill', 'apReset'].forEach(function (id) { $(id).disabled = true; });
   var start = location.hash === '#autopilot' ? 'autopilot' : (function () { try { return localStorage.getItem('shopiq-tab'); } catch (e) { return null; } })();
   if (start === 'autopilot') show('autopilot');
 })();
