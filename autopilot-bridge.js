@@ -28,18 +28,32 @@ module.exports = function autopilotBridge({ root, port, origins, runTask, taskIn
   const HOSTS = ['127.0.0.1:' + port, 'localhost:' + port];
   const st = status(root);
   let mockChild = null;
-  let tasks = { at: 0, list: [] };
+  let tasks = { at: 0, list: [{ name: 'tasks', checking: true }] };
 
-  // Scheduled task info, cached for 60 seconds (PowerShell takes about 1 second).
-  const readTasks = taskInfo || (() => {
-    const ps = "Get-ScheduledTask -TaskName 'ShopIQ feed','ShopIQ wake' -ErrorAction SilentlyContinue | ForEach-Object { $i = $_ | Get-ScheduledTaskInfo; [pscustomobject]@{ name = $_.TaskName; state = [string]$_.State; last_result = $i.LastTaskResult; last_run = $i.LastRunTime.ToString('MMMM dd, yyyy HH:mm'); next_run = $i.NextRunTime.ToString('MMMM dd, yyyy HH:mm') } } | ConvertTo-Json -Compress";
-    const r = spawnSync('powershell.exe', ['-NoProfile', '-Command', ps], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
-    try { const v = JSON.parse(r.stdout); return Array.isArray(v) ? v : [v]; } catch { return [{ name: 'tasks', error: 'could not read the scheduled tasks' }]; }
+  // Scheduled task info. Data requests use the cache and never wait for PowerShell (it can take 6 seconds).
+  // A stale cache (over 60 seconds) is read again in the background. Only the safety check before a write reads it at once.
+  const PS_TASKS = "Get-ScheduledTask -TaskName 'ShopIQ feed','ShopIQ wake' -ErrorAction SilentlyContinue | ForEach-Object { $i = $_ | Get-ScheduledTaskInfo; [pscustomobject]@{ name = $_.TaskName; state = [string]$_.State; last_result = $i.LastTaskResult; last_run = $i.LastRunTime.ToString('MMMM dd, yyyy HH:mm'); next_run = $i.NextRunTime.ToString('MMMM dd, yyyy HH:mm') } } | ConvertTo-Json -Compress";
+  const parseTasks = (out) => { try { const v = JSON.parse(out); return Array.isArray(v) ? v : [v]; } catch { return [{ name: 'tasks', error: 'could not read the scheduled tasks' }]; } };
+  const readTasksNow = taskInfo || (() => parseTasks(spawnSync('powershell.exe', ['-NoProfile', '-Command', PS_TASKS], { encoding: 'utf8', windowsHide: true, timeout: 15000 }).stdout));
+  const readTasksLater = taskInfo ? () => Promise.resolve(taskInfo()) : () => new Promise((resolve) => {
+    let out = '';
+    const p = spawn('powershell.exe', ['-NoProfile', '-Command', PS_TASKS], { windowsHide: true });
+    const timer = setTimeout(() => p.kill(), 15000);
+    p.stdout.setEncoding('utf8');
+    p.stdout.on('data', (d) => { out += d; });
+    p.on('error', () => { clearTimeout(timer); resolve(parseTasks('')); });
+    p.on('close', () => { clearTimeout(timer); resolve(parseTasks(out)); });
   });
-  function getTasks(force) {
-    if (force || Date.now() - tasks.at > 60000) tasks = { at: Date.now(), list: readTasks() };
+  let refreshing = null;
+  function refreshTasks() {
+    if (!refreshing) refreshing = readTasksLater().then((list) => { tasks = { at: Date.now(), list }; }).finally(() => { refreshing = null; });
+    return refreshing;
+  }
+  function getTasks() {
+    if (Date.now() - tasks.at > 60000) refreshTasks();
     return tasks.list;
   }
+  refreshTasks(); // Fill the cache when the helper starts.
   const startTask = runTask || ((name) => {
     const r = spawnSync('powershell.exe', ['-NoProfile', '-Command', `Start-ScheduledTask -TaskName '${name}'`], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
     return r.status === 0 ? { ok: true } : { ok: false, error: (r.stderr || 'Start-ScheduledTask failed').slice(0, 300) };
@@ -86,7 +100,8 @@ module.exports = function autopilotBridge({ root, port, origins, runTask, taskIn
     for (const f of fs.readdirSync(R('state'))) if (fs.statSync(R('state', f)).isFile()) fs.unlinkSync(R('state', f));
   }
   function wakeRunning() {
-    return getTasks(true).some((t) => t.state === 'Running');
+    tasks = { at: Date.now(), list: readTasksNow() };
+    return tasks.list.some((t) => t.state === 'Running');
   }
 
   function handle(req, res) {
@@ -97,7 +112,8 @@ module.exports = function autopilotBridge({ root, port, origins, runTask, taskIn
     if (req.method === 'OPTIONS') return send(res, 204, {}, origin);
     try {
       if (req.method === 'GET') {
-        if (url.pathname === '/autopilot/data') return send(res, 200, st.data(getTasks(url.searchParams.get('refresh') === '1')), origin);
+        if (url.pathname === '/autopilot/data' && url.searchParams.get('refresh') === '1') return refreshTasks().then(() => send(res, 200, st.data(tasks.list), origin), (e) => send(res, 500, { error: String(e.message || e) }, origin));
+        if (url.pathname === '/autopilot/data') return send(res, 200, st.data(getTasks()), origin);
         if (url.pathname === '/autopilot/trace') return send(res, 200, { run_id: url.searchParams.get('run_id'), lines: st.trace(String(url.searchParams.get('run_id')), url.searchParams.get('mock') === '1') }, origin);
         if (url.pathname === '/autopilot/drill') return send(res, 200, st.drill(String(url.searchParams.get('event_id'))), origin);
         return send(res, 404, { error: 'Not found.' }, origin);

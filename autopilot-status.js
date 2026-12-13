@@ -179,7 +179,7 @@ function status(root) {
     item('Last feed age', feedAge === null ? 'warning' : feedAge > stale ? 'failed' : 'ok', feedAge === null ? 'unknown' : `${feedAge} hours ago (limit ${stale})`);
     item('Kill switch', paused ? 'warning' : 'ok', paused ? 'ON: the 06:30 feed and the 07:00 wake will stop' : 'off');
     item('Empty runs in a row', (last.empty_runs || 0) >= 2 ? 'warning' : 'ok', String(last.empty_runs || 0));
-    for (const t of tasks || []) item(`Task ${t.name}`, t.error ? 'warning' : t.state === 'Disabled' ? 'warning' : Number(t.last_result) !== 0 && Number(t.last_result) !== 267011 ? 'failed' : 'ok', t.error ? t.error : `${t.state}, last result ${t.last_result}, next run ${t.next_run}`);
+    for (const t of tasks || []) if (t.checking) item('Tasks', 'warning', 'checking the scheduled tasks; shown on the next refresh'); else item(`Task ${t.name}`, t.error ? 'warning' : t.state === 'Disabled' ? 'warning' : Number(t.last_result) !== 0 && Number(t.last_result) !== 267011 ? 'failed' : 'ok', t.error ? t.error : `${t.state}, last result ${t.last_result}, next run ${t.next_run}`);
     const order = { failed: 3, warning: 2, paused: 1, ok: 0 };
     const overall = items.reduce((w, i) => (order[i.level] > order[w] ? i.level : w), 'ok');
     return { overall, items, paused, empty_runs: last.empty_runs || 0, hours_since_last_wake: hours };
