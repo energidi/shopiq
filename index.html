@@ -546,6 +546,63 @@ input[type=range] { flex: 1; accent-color: var(--accent); height: 32px; }
 :root[data-skin="console"] .rrank { border-radius: 0; background: #0f380f; color: #9bbc0f; }
 :root[data-skin="console"] .rset { background: #8bac0f; border: 3px solid #0f380f; border-radius: 0; }
 :root[data-skin="console"] .rcards { grid-template-columns: 1fr; }
+/* ===== Autopilot tab ===== */
+[hidden] { display: none !important; }
+.tabs { display: flex; gap: 8px; justify-content: center; }
+.tabs button { font: inherit; font-weight: 700; cursor: pointer; min-width: 160px; height: 44px; border-radius: 10px; border: 2px solid var(--accent); background: transparent; color: var(--accent2); }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+#apView { display: grid; gap: 18px; color: var(--ink); }
+.ap-card { background: var(--panel); border: 2px solid var(--accent); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.ap-card h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ap-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 900px) { .ap-two { grid-template-columns: 1fr; } }
+.ap-scroll { overflow: auto; max-height: 360px; }
+.ap-t { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.ap-t th, .ap-t td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ap-t th { position: sticky; top: 0; background: var(--panel2); color: var(--mute); font-weight: 600; }
+.ap-t tr.click { cursor: pointer; }
+.ap-t tr.click:hover td, .ap-t tr.click:focus td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+.chip.ok { color: var(--good); } .chip.warning, .chip.paused { color: #b7791f; } .chip.failed { color: var(--hot); }
+.ap-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.ap-health div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .82rem; background: var(--panel2); }
+.ap-health b { display: block; margin-bottom: 4px; }
+.ap-banner { background: var(--hot); color: #fff; border-radius: 8px; padding: 10px 14px; font-weight: 700; }
+.ap-msg { border: 1px dashed var(--accent); border-radius: 8px; padding: 10px 12px; font-size: .85rem; background: var(--panel2); }
+.ap-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ap-row label { font-size: .85rem; color: var(--mute); display: flex; gap: 6px; align-items: center; }
+.ap-row select, .ap-row input { font: inherit; min-height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); padding: 4px 8px; }
+.ap-row input { width: 80px; }
+.ap-sim { display: grid; grid-template-columns: 260px 1fr; gap: 18px; align-items: start; }
+@media (max-width: 900px) { .ap-sim { grid-template-columns: 1fr; } }
+.bombbox { position: relative; }
+.bombbox svg { display: block; width: 100%; height: 170px; overflow: visible; }
+.ap-arm { background: var(--accent); color: var(--on-accent); min-width: 120px; }
+.ap-arm:disabled, .ap-row button:disabled { opacity: .45; cursor: not-allowed; }
+#apExpected { white-space: pre-wrap; max-height: 260px; overflow: auto; }
+.ap-steps b { margin-right: 6px; }
+.ap-steps small, .ap-chain > div { overflow-wrap: anywhere; }
+.bomb-body { transform-origin: 80px 115px; }
+.bombbox.boom .bomb-body, .bombbox.boom .fuse, .bombbox.boom .spark { animation: ap-gone .35s forwards; }
+.burst { opacity: 0; transform-origin: 84px 100px; }
+.bombbox.boom .burst { animation: ap-burst 1.1s ease-out forwards; }
+.spark { filter: drop-shadow(0 0 6px #ffb300); }
+.spark circle { animation: ap-flicker .12s infinite alternate; }
+.clock { position: relative; z-index: 2; width: max-content; margin: 8px auto 0; padding: 2px 12px; border-radius: 8px; background: var(--panel); text-align: center; font-family: var(--font-mono); font-size: 1.6rem; font-weight: 700; }
+@keyframes ap-gone { to { opacity: 0; transform: scale(1.6); } }
+@keyframes ap-burst { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; transform: scale(.9); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+@keyframes ap-flicker { from { r: 5; fill: #ffd54a; } to { r: 8; fill: #ff6d00; } }
+.ap-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 420px; overflow: auto; font-size: .82rem; }
+.ap-steps li { border-left: 4px solid var(--accent); background: var(--panel2); padding: 6px 10px; border-radius: 4px; }
+.ap-steps li.model { border-left-color: #b7791f; }
+.ap-steps li.alert { border-left-color: var(--hot); }
+.ap-steps small { color: var(--mute); display: block; }
+.ap-pre { white-space: pre-wrap; font-family: var(--font-mono); font-size: .78rem; background: var(--panel2); border-radius: 8px; padding: 10px; max-height: 360px; overflow: auto; margin: 0; }
+.ap-drawer { position: fixed; inset: 0 0 0 auto; width: min(640px, 100vw); background: var(--panel); color: var(--ink); border-left: 3px solid var(--accent); z-index: 50; padding: 18px; overflow: auto; box-shadow: -8px 0 24px rgba(0,0,0,.25); }
+.ap-drawer h3 { margin: 14px 0 6px; font-size: 1rem; }
+.ap-chain { display: grid; gap: 8px; }
+.ap-chain > div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel2); font-size: .82rem; }
+.ap-chain > div::before { content: attr(data-step); display: block; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -587,7 +644,12 @@ input[type=range] { flex: 1; accent-color: var(--accent); height: 32px; }
     <p id="mq2">Choose what you need. Nothing is bought.</p>
   </header>
 
-  <div class="grid">
+  <div class="tabs" role="tablist" aria-label="Page">
+    <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="searchView">Search</button>
+    <button type="button" role="tab" id="tabAuto" aria-selected="false" aria-controls="apView">Autopilot</button>
+  </div>
+
+  <div class="grid" id="searchView" role="tabpanel" aria-labelledby="tabSearch">
     <form class="menu" id="f" onsubmit="return false">
       <h2 id="menuH">Your filters</h2>
       <fieldset>
@@ -664,6 +726,61 @@ input[type=range] { flex: 1; accent-color: var(--accent); height: 32px; }
       <div class="toasts" id="toasts" aria-hidden="true"></div>
     </section>
   </div>
+
+  <section id="apView" role="tabpanel" aria-labelledby="tabAuto" hidden>
+    <div class="ap-msg" id="apOff" hidden></div>
+    <div class="ap-banner" id="apPaused" hidden>Kill switch ON: the 06:30 feed and the 07:00 wake will stop before they read anything.</div>
+    <div class="ap-card"><h2>Health <span class="chip" id="apOverall">...</span><button type="button" class="btn" id="apRefresh">Refresh</button></h2><div class="ap-health" id="apHealth"></div></div>
+    <div class="ap-card">
+      <h2>Scheduler simulator</h2>
+      <div class="ap-row" style="margin-bottom:12px">
+        <label>Mode <select id="apMode"><option value="mock">Mock ($0, the default)</option><option value="real">Real wake (about $0.24)</option></select></label>
+        <label>Night <select id="apNight"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Countdown <input id="apCount" value="3:00" aria-label="Countdown in minutes and seconds"></label>
+        <button type="button" class="btn ap-arm" id="apArm">Arm</button>
+        <button type="button" class="btn" id="apCancel" disabled>Cancel</button>
+        <button type="button" class="btn" id="apKill" aria-pressed="false">Kill switch: off</button>
+      </div>
+      <div class="ap-sim">
+        <div class="bombbox" id="apBomb" aria-hidden="true">
+          <svg viewBox="0 0 230 180">
+            <g class="burst"><polygon points="80,30 96,78 140,62 112,100 160,118 108,128 122,176 84,140 48,172 58,128 8,120 52,98 22,62 66,78" fill="#ffb300" stroke="#d8452f" stroke-width="4"/><text x="82" y="124" text-anchor="middle" font-size="26" font-weight="900" fill="#b71c1c">BOOM</text></g>
+            <g class="bomb-body"><circle cx="80" cy="115" r="48" fill="#1d1f26"/><circle cx="64" cy="98" r="10" fill="#4a4f5c"/><rect x="88" y="58" width="26" height="18" rx="3" transform="rotate(32 101 67)" fill="#3a3d47"/></g>
+            <path class="fuse" id="apFuse" d="M108 58 C 128 18, 168 64, 214 16" fill="none" stroke="#c8a165" stroke-width="5" stroke-linecap="round"/>
+            <g class="spark" id="apSpark" style="display:none"><circle r="6" fill="#ffd54a"/></g>
+          </svg>
+          <div class="clock" id="apClock">3:00</div>
+        </div>
+        <div>
+          <div class="ap-msg" id="apExpected">Pick a night and press Arm. Mock plays the night on the real rule script, in a temporary copy of the memory, for $0.</div>
+          <ul class="ap-steps" id="apSteps" aria-live="polite" style="margin-top:10px"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="ap-card"><h2>Runs <small class="hint" style="margin:0">Select a row to open its trace.</small></h2><div class="ap-scroll"><table class="ap-t" id="apRuns"></table></div></div>
+    <div class="ap-two">
+      <div class="ap-card"><h2>Alerts <small class="hint" style="margin:0">Select one to trace it to its source.</small></h2><div class="ap-scroll"><table class="ap-t" id="apAlerts"></table></div></div>
+      <div class="ap-card"><h2>Proposals</h2><div class="ap-scroll"><table class="ap-t" id="apProps"></table></div></div>
+    </div>
+    <div class="ap-two">
+      <div class="ap-card"><h2>Feed runs</h2><div class="ap-scroll"><table class="ap-t" id="apFeed"></table></div></div>
+      <div class="ap-card"><h2>Feed quality per page</h2><div class="ap-scroll"><table class="ap-t" id="apQuality"></table></div></div>
+    </div>
+    <div class="ap-two">
+      <div class="ap-card"><h2>Cost</h2><div id="apCostTot" class="ap-row" style="margin-bottom:8px"></div><div class="ap-scroll"><table class="ap-t" id="apCost"></table></div></div>
+      <div class="ap-card"><h2>Autonomy cases</h2><div class="ap-scroll"><table class="ap-t" id="apCases"></table></div></div>
+    </div>
+    <div class="ap-card"><h2>Latest digest <small class="hint" id="apDigestName" style="margin:0"></small></h2><pre class="ap-pre" id="apDigest"></pre></div>
+    <div class="ap-two">
+      <div class="ap-card"><h2>Mock runs</h2><div class="ap-scroll"><table class="ap-t" id="apMocks"></table></div></div>
+      <div class="ap-card"><h2>Memory snapshots <button type="button" class="btn" id="apReset">Reset demo state</button></h2><p class="hint">Reset saves a snapshot of state/ first, then empties it. The next real wake then sees every price as new.</p><div class="ap-scroll"><table class="ap-t" id="apSnaps"></table></div></div>
+    </div>
+    <div class="ap-card"><h2>Action log</h2><div class="ap-scroll"><table class="ap-t" id="apActions"></table></div></div>
+  </section>
+  <aside class="ap-drawer" id="apDrawer" role="dialog" aria-modal="false" aria-labelledby="apDrawerH" hidden>
+    <div class="ap-row" style="justify-content:space-between"><h2 id="apDrawerH" style="margin:0"></h2><button type="button" class="btn" id="apDrawerX">Close</button></div>
+    <div id="apDrawerBody"></div>
+  </aside>
 </main>
 <script>
 var G = {
@@ -1195,6 +1312,273 @@ var hs = (location.hash || '').replace('#', ''); if (SK[hs]) saved = hs;
 if (!SK[saved]) saved = 'standard';
 try { var sm = localStorage.getItem('shopiq-mode'); if (G.mode.opts.indexOf(sm) > -1) S.mode = sm; } catch (e) {}
 buildTable(); reset(); applySkin(saved);
+</script>
+<script>
+/* ===== Autopilot tab. Reads the wake's files through the local helper (shopiq-bridge.js). =====
+   Every value comes from /autopilot/data, which code computes. The page shows text only (textContent), never HTML from a file. */
+(function () {
+  var AP = (typeof BRIDGE === 'string') ? BRIDGE : '';
+  var LOCAL = location.origin === 'http://127.0.0.1:8787' || location.origin === 'http://localhost:8787';
+  var REDUCED_AP = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var data = null, timer = null, armed = null, playing = false, realWatch = null;
+  function $(id) { return document.getElementById(id); }
+  function el(tag, props, kids) {
+    var n = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function (k) {
+      if (k === 'text') n.textContent = props[k];
+      else if (k === 'cls') n.className = props[k];
+      else if (k === 'on') Object.keys(props.on).forEach(function (e) { n.addEventListener(e, props.on[e]); });
+      else n.setAttribute(k, props[k]);
+    });
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function chip(level) { return el('span', { cls: 'chip ' + level, text: level }); }
+  function usd(v) { return v === null || v === undefined || v === '' ? '' : '$' + Number(v).toFixed(3); }
+  function link(url) { return /^https:\/\//.test(url || '') ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: url }) : document.createTextNode(url || ''); }
+
+  // Table: cols = [[header, fn(row) -> text or node]]. onRow makes rows clickable (mouse and keyboard).
+  function table(id, cols, rows, onRow, empty) {
+    var t = $(id); t.textContent = '';
+    t.appendChild(el('thead', null, [el('tr', null, cols.map(function (c) { return el('th', { text: c[0] }); }))]));
+    var tb = el('tbody');
+    if (!rows.length) tb.appendChild(el('tr', null, [el('td', { colspan: String(cols.length), text: empty || 'Nothing yet.' })]));
+    rows.forEach(function (r) {
+      var tr = el('tr', null, cols.map(function (c) { var v = c[1](r); return el('td', null, [v && v.nodeType ? v : String(v == null ? '' : v)]); }));
+      if (onRow) { tr.className = 'click'; tr.tabIndex = 0; tr.addEventListener('click', function () { onRow(r); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRow(r); } }); }
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var init = { cache: 'no-store', method: opts.method || 'GET', headers: {} };
+    if (init.method === 'POST') { init.headers['x-shopiq'] = '1'; init.headers['content-type'] = 'application/json'; init.body = JSON.stringify(opts.body || {}); }
+    return fetch(AP + path, init);
+  }
+  function offline(msg) {
+    var b = $('apOff'); b.hidden = false; b.textContent = '';
+    b.appendChild(el('b', { text: 'The Autopilot tab needs the local helper. ' }));
+    b.appendChild(document.createTextNode(msg || 'In the Lesson 8 folder run: node shopiq-bridge.js. Then open http://127.0.0.1:8787/ and choose Autopilot.'));
+  }
+
+  function load(refresh) {
+    return api('/autopilot/data' + (refresh ? '?refresh=1' : '')).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) throw new Error(d.error);
+      data = d; $('apOff').hidden = !!LOCAL;
+      if (!LOCAL) offline('You can read here. To change anything (kill switch, runs, reset), open http://127.0.0.1:8787/ with the helper running.');
+      render();
+    }).catch(function () { offline(); });
+  }
+
+  function render() {
+    var h = data.health;
+    var ov = $('apOverall'); ov.className = 'chip ' + h.overall; ov.textContent = h.overall;
+    $('apPaused').hidden = !h.paused;
+    var k = $('apKill'); k.setAttribute('aria-pressed', String(h.paused)); k.textContent = 'Kill switch: ' + (h.paused ? 'ON' : 'off');
+    var box = $('apHealth'); box.textContent = '';
+    h.items.forEach(function (i) { box.appendChild(el('div', null, [el('b', null, [i.name + ' ', chip(i.level)]), i.text])); });
+
+    table('apRuns', [['Time', function (r) { return r.time; }], ['Status', function (r) { return chip(r.status); }], ['By', function (r) { return r.source; }], ['File', function (r) { return r.file; }],
+      ['In', function (r) { return r.events_in; }], ['Dup', function (r) { return r.duplicates; }], ['Quar', function (r) { return r.quarantined; }], ['Prop', function (r) { return r.proposed; }], ['Esc', function (r) { return r.escalated; }],
+      ['Stop reason', function (r) { return r.stopped_reason; }], ['Cost', function (r) { return usd(r.cost_usd); }], ['Problems', function (r) { return r.problems.join('; '); }]],
+      data.runs, function (r) { openTrace(r.run_id, false); });
+    table('apAlerts', [['Time', function (a) { return a.time; }], ['Event', function (a) { return a.event_id; }], ['Alert', function (a) { return a.alert; }], ['Reason', function (a) { return a.reason; }]],
+      data.alerts, function (a) { if (/^[A-Za-z0-9_-]{1,40}$/.test(a.event_id)) openDrill(a.event_id); else openTrace(a.run_id, false); });
+    table('apProps', [['Proposal', function (p) { return p.proposal_id; }], ['Event', function (p) { return p.event_id; }], ['Status', function (p) { return p.status; }], ['Summary', function (p) { return p.summary; }]], data.proposals,
+      function (p) { if (/^[A-Za-z0-9_-]{1,40}$/.test(p.event_id || '')) openDrill(p.event_id); else openTrace(p.run_id, false); });
+    table('apFeed', [['Time', function (f) { return f.time; }], ['Status', function (f) { return chip(f.status); }], ['Written', function (f) { return f.rows_written; }], ['Unknown', function (f) { return f.unknown; }], ['Rejected', function (f) { return f.rejected; }], ['Cost', function (f) { return usd(f.cost_usd); }], ['Problems', function (f) { return f.problems.join('; '); }]], data.feed_runs);
+    table('apQuality', [['Laptop and shop', function (q) { return q.key; }], ['Written', function (q) { return q.written; }], ['Unknown', function (q) { return q.unknown; }], ['Rejected', function (q) { return q.rejected; }], ['Last reason', function (q) { return q.last_reason; }], ['Page', function (q) { return link(q.url); }]],
+      data.feed_quality.sources, null, 'No feed trace yet. The next feed run writes one.');
+    var c = data.costs, tot = $('apCostTot'); tot.textContent = '';
+    tot.appendChild(el('span', { cls: 'chip ok', text: 'Last 7 days: ' + usd(c.last_7_days.wake + c.last_7_days.feed) }));
+    tot.appendChild(el('span', { cls: 'chip ok', text: 'Total: ' + usd(c.total.wake + c.total.feed) + ' (wake ' + usd(c.total.wake) + ', feed ' + usd(c.total.feed) + ')' }));
+    table('apCost', [['Day', function (d) { return d.day; }], ['Wake', function (d) { return usd(d.wake); }], ['Feed', function (d) { return usd(d.feed); }], ['Total', function (d) { return usd(d.wake + d.feed); }]], c.per_day);
+    table('apCases', [['Case', function (x) { return x.id; }], ['Critical', function (x) { return x.critical; }], ['Result', function (x) { var r = String(x.result || ''); return chip(/^pass/.test(r) ? 'ok' : r ? 'failed' : 'warning'); }], ['Detail', function (x) { return x.result || x.input_summary; }]], data.cases);
+    $('apDigestName').textContent = data.digest.file; $('apDigest').textContent = data.digest.text || 'No digest yet.';
+    table('apMocks', [['Run', function (m) { return m.run_id; }], ['Night', function (m) { return m.night; }], ['In', function (m) { return m.events_in; }], ['Dup', function (m) { return m.duplicates; }], ['Prop', function (m) { return m.proposed; }], ['Stop', function (m) { return m.stopped_reason; }]],
+      data.mock_runs, function (m) { openTrace(m.run_id, true); });
+    table('apSnaps', [['Snapshot', function (s) { return s.created || s.name; }], ['Reason', function (s) { return s.reason; }], ['Files', function (s) { return (s.files || []).length; }],
+      ['', function (s) { return el('button', { type: 'button', cls: 'btn', text: 'Restore', on: { click: function (e) { e.stopPropagation(); restore(s.name); } } }); }]], data.snapshots);
+    table('apActions', [['Time', function (a) { return a.ts; }], ['Action', function (a) { return a.action; }], ['Result', function (a) { return a.result; }], ['From', function (a) { return a.origin; }], ['Detail', function (a) { return JSON.stringify(a.detail); }]], data.actions);
+    ['apArm', 'apKill', 'apReset'].forEach(function (id) { if (!LOCAL) $(id).disabled = true; });
+  }
+
+  // Drawer: trace of one run, or the drill-down chain of one event.
+  function drawer(title) { $('apDrawerH').textContent = title; var b = $('apDrawerBody'); b.textContent = ''; $('apDrawer').hidden = false; $('apDrawerX').focus(); return b; }
+  $('apDrawerX').addEventListener('click', function () { $('apDrawer').hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('apDrawer').hidden = true; });
+  function traceList(lines) {
+    var ul = el('ul', { cls: 'ap-steps' });
+    lines.forEach(function (l) {
+      ul.appendChild(el('li', { cls: l.decision && l.decision !== 'none' ? 'alert' : '' }, [
+        el('b', { text: l.step + (l.event_id ? ' ' + l.event_id : '') + (l.decision && l.decision !== 'none' ? ' -> ' + l.decision : '') }),
+        el('small', { text: (l.ts || '') + (l.cost_usd !== '' && l.cost_usd != null ? '  cost $' + l.cost_usd : '') }), l.reason || '',
+        el('small', { text: JSON.stringify(l.detail || {}) })]));
+    });
+    return ul;
+  }
+  function openTrace(runId, mock) {
+    var b = drawer('Trace ' + runId + (mock ? ' (Mock)' : ''));
+    api('/autopilot/trace?run_id=' + encodeURIComponent(runId) + (mock ? '&mock=1' : '')).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) { b.textContent = d.error; return; }
+      b.appendChild(el('p', { cls: 'hint', text: d.lines.length + ' trace lines, in order. Code wrote the time of each line.' }));
+      b.appendChild(traceList(d.lines));
+    });
+  }
+  function openDrill(eventId) {
+    var b = drawer('Trace of ' + eventId);
+    api('/autopilot/drill?event_id=' + encodeURIComponent(eventId)).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) { b.textContent = d.error; return; }
+      var ch = el('div', { cls: 'ap-chain' });
+      function step(name, kids) { ch.appendChild(el('div', { 'data-step': name }, kids)); }
+      step('1. Alert', d.alerts.length ? d.alerts.map(function (a) { return el('div', { text: a.time + ' | ' + a.alert + ' | ' + a.reason }); }) : ['No alert for this event.']);
+      step('2. Proposal', d.proposals.length ? d.proposals.map(function (p) { return el('div', { text: p.proposal_id + ' | ' + p.status + ' | ' + p.summary }); }) : ['No proposal for this event.']);
+      step('3. Wake trace', d.trace.length ? [traceList(d.trace)] : ['No trace line names this event.']);
+      step('4. Inbox row', d.inbox.length ? d.inbox.map(function (i) { return el('div', { text: i.file + ': ' + i.row.entity_id + ' at ' + i.row.shop + ', ' + i.row.price_ils + ' ILS, ' + i.row.stock + ', received ' + i.row.received_at }); }) : ['Not in inbox/.']);
+      if (d.feed) step('5. Feed run', [el('div', { text: d.feed.time + (d.feed.run ? ': ' + d.feed.run.rows_written + ' rows, ' + d.feed.run.unknown + ' unknown, cost ' + usd(d.feed.run.total_cost_usd) : '') + (d.feed.trace ? ' | ' + d.feed.trace.result + ': ' + d.feed.trace.reason + ' | code ' + (d.feed.trace.code_version || '?') : '') })]);
+      step(d.feed ? '6. Source page' : '5. Source page', [link(d.source_url) || 'unknown']);
+      b.appendChild(ch);
+    });
+  }
+
+  // Kill switch, reset, restore.
+  $('apKill').addEventListener('click', function () {
+    var on = !(data && data.health.paused);
+    if (on && !confirm('Turn the kill switch ON? The 06:30 feed and the 07:00 wake will stop until you turn it off.')) return;
+    api('/autopilot/pause', { method: 'POST', body: { on: on } }).then(function () { load(); });
+  });
+  $('apReset').addEventListener('click', function () {
+    if (!confirm('Reset demo state? This saves a snapshot of state/, then empties it. The real memory of prices is cleared until you restore it.')) return;
+    api('/autopilot/reset', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) { if (d.error) alert(d.error); load(); });
+  });
+  function restore(name) {
+    if (!LOCAL) return;
+    if (!confirm('Restore snapshot ' + name + '? The current state/ is saved as a new snapshot first.')) return;
+    api('/autopilot/restore', { method: 'POST', body: { name: name } }).then(function (r) { return r.json(); }).then(function (d) { if (d.error) alert(d.error); load(); });
+  }
+
+  // Simulator: the bomb. The fuse burns for the countdown; at zero the bomb explodes and the run starts.
+  var fuse = $('apFuse'), spark = $('apSpark'), L = fuse.getTotalLength();
+  function parseCount(v) { var m = String(v).trim().match(/^(\d{1,2}):([0-5]\d)$/) || String(v).trim().match(/^()(\d{1,3})$/); if (!m) return null; var s = Number(m[1] || 0) * 60 + Number(m[2]); return s >= 0 && s <= 3600 ? s : null; }
+  function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function drawFuse(p) {
+    fuse.style.strokeDasharray = (p * L) + ' ' + L;
+    var pt = fuse.getPointAtLength(p * L); spark.setAttribute('transform', 'translate(' + pt.x + ' ' + pt.y + ')');
+  }
+  function resetBomb() { $('apBomb').classList.remove('boom'); spark.style.display = 'none'; drawFuse(1); $('apClock').textContent = $('apCount').value; }
+  function addStep(o) {
+    var li = el('li', { cls: (o.alert ? 'alert' : o.model ? 'model' : '') }, [el('b', { text: o.step + (o.event_id ? ' ' + o.event_id : '') }), o.text || '',
+      o.model ? el('small', { text: 'In a real run the model judges this step. Mock: code stands in, $0.' }) : null]);
+    $('apSteps').appendChild(li); li.scrollIntoView({ block: 'nearest' });
+  }
+  function setBusy(b) { $('apArm').disabled = b || !LOCAL; $('apCancel').disabled = !b; $('apMode').disabled = b; $('apNight').disabled = b; $('apCount').disabled = b; }
+  $('apMode').addEventListener('change', function () { $('apNight').disabled = $('apMode').value === 'real'; });
+
+  $('apArm').addEventListener('click', function () {
+    var total = parseCount($('apCount').value);
+    if (total === null) { alert('Countdown: use m:ss, for example 0:30 or 3:00.'); return; }
+    var real = $('apMode').value === 'real';
+    if (real && !confirm('Run the real wake now? It starts the scheduled task "ShopIQ wake", exactly like 07:00, and costs about $0.24.')) return;
+    var night = Number($('apNight').value);
+    $('apSteps').textContent = '';
+    $('apExpected').textContent = real ? 'Real wake: it reads the real inbox and memory, like the 07:00 run. The steps appear here as the trace is written.' : 'Night ' + night + ': the expected result appears when the bomb goes off.';
+    setBusy(true); resetBomb(); spark.style.display = REDUCED_AP ? 'none' : '';
+    var end = Date.now() + total * 1000;
+    armed = { real: real, night: night };
+    (function tick() {
+      if (!armed) return;
+      var left = (end - Date.now()) / 1000;
+      $('apClock').textContent = fmt(left);
+      if (!REDUCED_AP) drawFuse(Math.max(0, left / Math.max(total, 0.001)));
+      if (left <= 0) { explode(); return; }
+      timer = REDUCED_AP ? setTimeout(tick, 250) : requestAnimationFrame(tick);
+    })();
+  });
+  $('apCancel').addEventListener('click', function () {
+    if (armed) { armed = null; cancelAnimationFrame(timer); clearTimeout(timer); spark.style.display = 'none'; $('apClock').textContent = 'Fuse out'; addStep({ step: 'cancelled', text: 'Countdown cancelled. Nothing ran.' }); setBusy(false); return; }
+    if (playing) { playing = false; if (realWatch) clearInterval(realWatch); realWatch = null; addStep({ step: 'stopped watching', text: 'The page stopped following. A real run keeps going on its own.' }); setBusy(false); }
+  });
+
+  function explode() {
+    var a = armed; armed = null;
+    spark.style.display = 'none';
+    if (!REDUCED_AP) $('apBomb').classList.add('boom');
+    $('apClock').textContent = '0:00';
+    playing = true;
+    setTimeout(function () { if (a.real) startReal(); else startMock(a.night); }, REDUCED_AP ? 0 : 700);
+  }
+
+  function startMock(night) {
+    api('/autopilot/mock', { method: 'POST', body: { night: night } }).then(function (r) {
+      if (!r.ok) return r.json().then(function (d) { throw new Error(d.error); });
+      var reader = r.body.getReader(), dec = new TextDecoder(), buf = '', queue = [];
+      function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) return;
+          buf += dec.decode(x.value, { stream: true });
+          var i; while ((i = buf.indexOf('\n')) >= 0) { var line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) queue.push(JSON.parse(line)); }
+          return pump();
+        });
+      }
+      // Play the steps one by one, so they read like a live run.
+      (function play() {
+        if (!playing) return;
+        var o = queue.shift();
+        if (!o) { setTimeout(play, 120); return; }
+        if (o.error) { addStep({ step: 'error', text: o.error }); return done(); }
+        if (o.step === 'expected') { $('apExpected').textContent = o.detail.expected || o.text; return setTimeout(play, 200); }
+        if (o.done) {
+          var s = o.summary;
+          addStep({ step: 'done', text: 'Night ' + s.night + ': ' + s.events_in + ' in, ' + s.duplicates + ' duplicates, ' + s.quarantined + ' quarantined, ' + s.proposed + ' proposed, ' + s.escalated + ' escalated. Stop: ' + s.stopped_reason + '. Cost $0. Trace in Mock runs.' });
+          return done();
+        }
+        addStep(o); setTimeout(play, REDUCED_AP ? 0 : 450);
+      })();
+      return pump();
+    }).catch(function (e) { addStep({ step: 'error', text: e.message }); done(); });
+  }
+
+  function startReal() {
+    var before = data && data.runs[0] ? data.runs[0].run_id : '';
+    api('/autopilot/real-run', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) { addStep({ step: 'error', text: d.error }); return done(); }
+      addStep({ step: 'started', text: 'Scheduled task "ShopIQ wake" started. Waiting for its trace.' });
+      var shown = 0, runId = '';
+      realWatch = setInterval(function () {
+        api('/autopilot/data').then(function (r) { return r.json(); }).then(function (dd) {
+          data = dd;
+          var newest = dd.runs[0];
+          if (!runId && newest && newest.run_id !== before) runId = newest.run_id;
+          if (!runId) return;
+          return api('/autopilot/trace?run_id=' + runId).then(function (r) { return r.json(); }).then(function (t) {
+            t.lines.slice(shown).forEach(function (l) { addStep({ step: l.step, event_id: l.event_id, text: l.reason, alert: l.decision && l.decision !== 'none' }); });
+            shown = t.lines.length;
+            if (t.lines.some(function (l) { return l.step === 'tool_call'; })) { render(); addStep({ step: 'done', text: 'Real run finished. See its row in Runs.' }); done(); }
+          });
+        });
+      }, 3000);
+    });
+  }
+  function done() { playing = false; if (realWatch) clearInterval(realWatch); realWatch = null; setBusy(false); load(); setTimeout(resetBomb, 1500); }
+
+  // Tabs.
+  function show(tab) {
+    var auto = tab === 'autopilot';
+    $('searchView').hidden = auto; $('apView').hidden = !auto;
+    $('tabSearch').setAttribute('aria-selected', String(!auto)); $('tabAuto').setAttribute('aria-selected', String(auto));
+    try { localStorage.setItem('shopiq-tab', tab); } catch (e) {}
+    if (auto) { load(); if (!window.__apAuto) window.__apAuto = setInterval(function () { if (!$('apView').hidden && !playing && !armed) load(); }, 30000); }
+  }
+  $('tabSearch').addEventListener('click', function () { show('search'); });
+  $('tabAuto').addEventListener('click', function () { show('autopilot'); });
+  $('apRefresh').addEventListener('click', function () { load(true); });
+  $('apCount').addEventListener('input', function () { if (!armed && !playing) $('apClock').textContent = $('apCount').value; });
+  resetBomb();
+  var start = location.hash === '#autopilot' ? 'autopilot' : (function () { try { return localStorage.getItem('shopiq-tab'); } catch (e) { return null; } })();
+  if (start === 'autopilot') show('autopilot');
+})();
 </script>
 </body>
 </html>

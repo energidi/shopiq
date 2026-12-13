@@ -6,7 +6,7 @@ const http = require('http');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const PORT = 8787;
+const PORT = Number(process.env.SHOPIQ_PORT) || 8787;
 const CWD = __dirname;
 const TOOLS = ['Agent', 'WebSearch', 'WebFetch', 'Read'];
 const MAX_MISSION = 600;
@@ -17,6 +17,7 @@ const PAGE = path.join(__dirname, 'shopiq-selector.html');
 // Speed limits passed to the orchestrator. They override the slower suggested limits in the skills.
 const SPEED = 'Speed mode, finish in about one minute: tell every agent to make at most 2 web searches and at most 1 page read, and the research agent to return at most 3 candidates. Call price and review agents in parallel. Keep all text short. After the report, end with ONE fenced json block and nothing after it: {"status":"complete|partial|nothing-qualifies","ranked":[{"name":"","price_ils":0,"label":"live|estimate","confidence":"high|medium|low","evidence":"one short line","source":"https url"}],"rejected":["name: reason"]}';
 let child = null;
+const autopilot = require('./autopilot-bridge.js')({ root: __dirname, port: PORT, origins: ORIGINS });
 
 function send(res, code, obj, origin) {
   res.writeHead(code, {
@@ -32,6 +33,9 @@ function send(res, code, obj, origin) {
 
 const server = http.createServer((req, res) => {
   const origin = req.headers.origin;
+  autopilot.logRequest(req, res);
+  // Autopilot tab (read the wake's files, kill switch, Mock, real run). The search below does not change.
+  if (req.url.startsWith('/autopilot/')) return autopilot.handle(req, res);
   // Serve the page from this helper: open http://127.0.0.1:8787/ . Same origin, no browser permission needed.
   if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
     fs.readFile(PAGE, (e, buf) => {
