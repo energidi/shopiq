@@ -1363,13 +1363,23 @@ buildTable(); reset(); applySkin(saved);
     b.appendChild(document.createTextNode(msg || 'In the Lesson 8 folder run: node shopiq-bridge.js. Then open http://127.0.0.1:8787/ and choose Autopilot.'));
   }
 
+  // Until the first data arrives, every panel says why it is empty.
+  var PANELS = ['apRuns', 'apAlerts', 'apProps', 'apFeed', 'apQuality', 'apCost', 'apCases', 'apMocks', 'apSnaps', 'apActions'];
+  function placeholder(text) {
+    $('apHealth').textContent = text; $('apDigest').textContent = text;
+    var ov = $('apOverall'); ov.className = 'chip'; ov.textContent = text === LOADING ? 'loading' : 'no data';
+    PANELS.forEach(function (id) { var t = $(id); t.textContent = ''; t.appendChild(el('tbody', null, [el('tr', null, [el('td', { text: text })])])); });
+  }
+  var LOADING = 'Loading the wake\'s files...';
   function load(refresh) {
+    if (!data) { placeholder(LOADING); $('apView').setAttribute('aria-busy', 'true'); }
     return api('/autopilot/data' + (refresh ? '?refresh=1' : '')).then(function (r) { return r.json(); }).then(function (d) {
       if (d.error) throw new Error(d.error);
       data = d; $('apOff').hidden = !!LOCAL;
       if (!LOCAL) offline('You can read here. To change anything (kill switch, runs, reset), open http://127.0.0.1:8787/ with the helper running.');
       render();
-    }).catch(function () { offline(); });
+    }).catch(function () { offline(); if (!data) placeholder('No data: the local helper is not reachable.'); })
+      .then(function () { $('apView').removeAttribute('aria-busy'); });
   }
 
   function render() {
